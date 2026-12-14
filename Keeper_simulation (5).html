@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeper.ai · Simulation du rapport final</title>
+<style>
+:root{color-scheme:light dark;--fond:light-dark(#f5f7fb,#141720);--carte:light-dark(#fff,#1f2431);--texte:light-dark(#172137,#eef2fa);--gris:light-dark(#4f5d73,#b4bfd3);--bord:light-dark(#d6dfec,#3d4659);--client:light-dark(#155aaa,#8dc6ff);--keeper:light-dark(#ad334c,#ff9cb0);--jalon:light-dark(#137765,#73debd);--zone:light-dark(#d6eee2,#21483f);font:16px/1.5 system-ui,sans-serif;color:var(--texte);background:var(--fond)}
+*{box-sizing:border-box}body{margin:0}main{width:min(1100px,calc(100% - 2rem));margin:clamp(1.4rem,4vw,3.5rem) auto}h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.65rem);line-height:1.1;letter-spacing:-.035em}h2{font-size:1.13rem}
+.intro{color:var(--gris);max-width:80ch;margin:.8rem 0 1.4rem}.carte{margin-top:1rem;padding:clamp(.8rem,2.4vw,1.4rem);border:1px solid var(--bord);border-radius:.85rem;background:var(--carte)}
+.boutons,.ligne,.legende{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}.boutons{margin-top:.65rem}.ligne{justify-content:space-between}
+button{min-height:2.35rem;padding:.35rem .68rem;border:1px solid var(--bord);border-radius:.44rem;background:var(--carte);color:inherit;font:inherit;font-size:.87rem;cursor:pointer}
+button:hover:not([aria-pressed="true"]){border-color:var(--client)}button[aria-pressed="true"]{background:var(--texte);color:var(--carte);border-color:var(--texte)}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--client);outline-offset:3px}
+.petit{font-size:.87rem;color:var(--gris)}#scenario-note{margin-top:.55rem}
+.mesures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:.85rem 0 .6rem;gap:.6rem}.mesure{padding:.55rem .7rem;border:1px solid var(--bord);border-radius:.44rem;overflow-wrap:anywhere}.mesure output{display:block;color:var(--serie,var(--texte));font-size:clamp(1rem,3vw,1.3rem);font-weight:690;font-variant-numeric:tabular-nums}
+#statut{font-weight:620;margin:.5rem 0 .2rem}.legende{font-size:.81rem;color:var(--gris);gap:.32rem 1rem;margin:.75rem 0 .15rem}.legende span{display:inline-flex;align-items:center;gap:.35rem}.legende i{display:inline-block;width:1.15rem;border-top:2px solid var(--serie)}.legende .seuil i{border-top:2px dashed var(--gris)}.legende .zone i{height:.68rem;border:0;background:var(--zone)}
+svg{width:100%;height:clamp(245px,43vw,330px);display:block}svg .axe{fill:var(--gris);font:12px system-ui,sans-serif}svg .grille{stroke:var(--bord)}svg .seuil{stroke:var(--gris);stroke-dasharray:4 4}svg .selection{stroke:var(--gris)}svg .zone{fill:var(--zone)}svg .courbe{fill:none;stroke:var(--serie);stroke-width:2.35}svg .point{fill:var(--serie);stroke:var(--carte);stroke-width:1.5}
+.client{--serie:var(--client)}.keeper{--serie:var(--keeper)}.jalon{--serie:var(--jalon)}
+.colonnes{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:.8rem;margin-top:.75rem}fieldset{min-inline-size:0;margin:0;padding:.6rem .8rem .3rem;border:1px solid var(--bord);border-radius:.55rem}legend{padding:0 .3rem;font-weight:650}
+label.parametre{display:block;margin:.15rem 0 .48rem;font-size:.9rem}.libelle{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem}.libelle output{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}input[type=range]{display:block;width:100%;margin:.2rem 0;accent-color:var(--serie,var(--texte))}
+.aide{display:block;margin-bottom:.45rem;color:var(--gris);font-size:.78rem;line-height:1.4}summary{font-weight:650;cursor:pointer}.explication{margin-top:.72rem}.demo{padding-left:1.4rem}.demo li{padding:.35rem 0}.demo strong,.demo output{display:block}.demo output{color:var(--client)}[hidden]{display:none!important}
+@media(max-width:700px){.colonnes{grid-template-columns:1fr}.mesures{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){main{width:calc(100% - 1rem)}}
+#jalon-detail{margin:.2rem 0 .5rem;color:var(--jalon)}#jalon-detail p{color:inherit;font-weight:600}#graphique-jalon{height:clamp(145px,24vw,205px)}
+ .variables-modele{width:100%;border-collapse:collapse;margin-top:.55rem;font-size:.9rem}
+ .variables-modele th,.variables-modele td{padding:.36rem .65rem;border-bottom:1px solid var(--bord);text-align:left;vertical-align:top}
+ .variables-modele thead th{background:var(--fond)}
+ .variables-modele tbody th{width:1%;white-space:nowrap;font-weight:560}
+ .variables-modele var,.equations-modele var,.viabilite-modele var{font-family:Georgia,serif}
+ .equations-titre{margin:1rem 0 .45rem;font-size:1rem}
+ .equations-modele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:0}
+ .equations-modele div{border:1px solid var(--bord);border-radius:.4rem;padding:.38rem .64rem}
+ .equations-modele dt{font-size:.82rem;color:var(--gris)}
+ .equations-modele dd{font-size:1.02rem;margin:0}
+ .viabilite-modele{margin-top:.65rem}
+ @media(max-width:620px){.equations-modele{grid-template-columns:1fr}.variables-modele th,.variables-modele td{padding-inline:.42rem}}
+
+</style>
+</head>
+<body>
+<main>
+  <h1>Keeper.ai · Tarifs et efforts</h1>
+  <p class="intro">Keeper propose une introduction. Le client paie des frais à chaque introduction, crédités sur le bounty, et le solde si la relation atteint le jalon du contrat, par exemple un mariage. Si l’introduction échoue, une nouvelle a lieu avec probabilité ρ aux mêmes conditions. Les deux efforts sont cachés et chacun dépend de ce qu’il gagne à réussir aujourd’hui plutôt que plus tard. Les montants sont en dollars (USD) et illustratifs, comme dans le rapport.</p>
+  <section class="carte" aria-labelledby="variables-titre">
+    <h2 id="variables-titre">Variables du modèle</h2>
+    <table class="variables-modele">
+      <thead>
+        <tr><th scope="col">Symbole</th><th scope="col">Signification</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><var>B</var>, <var>F</var></th><td>Bounty convenu et frais payés à chaque introduction. Le solde dû au jalon est <var>B</var> − <var>F</var>. <var>F</var> = <var>B</var> est un abonnement pur, <var>F</var> = 0 un paiement au succès seul.</td></tr>
+        <tr><th scope="row"><var>e<sub>C</sub></var>, <var>e<sub>K</sub></var></th><td>Efforts de 0 à 1. Le client s’investit dans la rencontre. Keeper soigne la sélection du profil.</td></tr>
+        <tr><th scope="row"><var>c<sub>C</sub></var>, <var>c<sub>K</sub></var></th><td>Coût de l’effort maximal du client et de Keeper. Un effort <var>e</var> coûte <var>c</var><var>e</var><sup>2</sup>.</td></tr>
+        <tr><th scope="row"><var>d</var>, <var>φ</var></th><td>Difficulté du dossier, qui multiplie le coût de l’effort de Keeper, et coût fixe payé par Keeper à chaque introduction. Ce coût fixe est une option du simulateur, il vaut zéro dans le rapport.</td></tr>
+        <tr><th scope="row"><var>τ</var>, <var>p</var></th><td>Efficacité d’une introduction, c’est-à-dire sa chance de succès quand les deux efforts sont maximaux, et chance de succès aux efforts choisis.</td></tr>
+        <tr><th scope="row"><var>ρ</var></th><td>Probabilité qu’une nouvelle introduction ait lieu après un échec. Avec <var>ρ</var> = 0, la recherche est unique.</td></tr>
+        <tr><th scope="row"><var>λ</var>, <var>D</var></th><td>Valeur aujourd’hui d’un dollar de solde pour les deux parties, soit la part des soldes payés multipliée par l’actualisation commune, et solde attendu au jalon, <var>D</var> = <var>λ</var>(<var>B</var> − <var>F</var>).</td></tr>
+        <tr><th scope="row"><var>δ</var></th><td>Ce que Keeper perd en plus à attendre le solde : elle le valorise à <var>δD</var> alors que le client s’attend à payer <var>D</var>.</td></tr>
+        <tr><th scope="row"><var>U</var>, <var>ū</var></th><td>Valeur du jalon pour le client et valeur de sa meilleure alternative s’il ne signe pas.</td></tr>
+        <tr><th scope="row"><var>V<sub>C</sub></var>, <var>V<sub>K</sub></var></th><td>Gain net attendu du client et profit attendu de Keeper sur tout le dossier. Le surplus est <var>S</var> = <var>V<sub>C</sub></var> + <var>V<sub>K</sub></var>.</td></tr>
+        <tr><th scope="row"><var>σ<sub>C</sub></var>, <var>σ<sub>K</sub></var></th><td>Enjeux : ce que le client et Keeper gagnent à réussir aujourd’hui plutôt qu’à continuer.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="equations-titre">Équations principales</h3>
+    <dl class="equations-modele">
+      <div>
+        <dt>Succès d’une introduction</dt>
+        <dd><var>p</var> = (<var>τ</var>/3)(<var>e<sub>C</sub></var> + <var>e<sub>K</sub></var> + <var>e<sub>C</sub>e<sub>K</sub></var>)</dd>
+      </div>
+      <div>
+        <dt>Enjeux de Keeper et du client</dt>
+        <dd><var>σ<sub>K</sub></var> = <var>δD</var> − <var>ρV<sub>K</sub></var>, <var>σ<sub>C</sub></var> = <var>U</var> − <var>D</var> − <var>ρV<sub>C</sub></var></dd>
+      </div>
+      <div>
+        <dt>Gain net attendu du client</dt>
+        <dd><var>V<sub>C</sub></var> = [−<var>F</var> + <var>p</var>(<var>U</var> − <var>D</var>) − <var>c<sub>C</sub>e<sub>C</sub><sup>2</sup></var>] / [1 − <var>ρ</var>(1 − <var>p</var>)]</dd>
+      </div>
+      <div>
+        <dt>Profit attendu de Keeper</dt>
+        <dd><var>V<sub>K</sub></var> = [<var>F</var> − <var>φ</var> + <var>pδD</var> − <var>dc<sub>K</sub>e<sub>K</sub><sup>2</sup></var>] / [1 − <var>ρ</var>(1 − <var>p</var>)]</dd>
+      </div>
+    </dl>
+    <p class="petit viabilite-modele">Le tarif est viable si le client gagne au moins autant qu’avec son alternative (<var>V<sub>C</sub></var> ≥ <var>ū</var>) et si le profit de Keeper est positif ou nul (<var>V<sub>K</sub></var> ≥ 0). Quand les frais amènent le client exactement à son alternative, <var>V<sub>K</sub></var> = <var>S</var> − <var>ū</var> : le profit de Keeper est le surplus total moins une constante.</p>
+  </section>
+
+  <section class="carte" aria-labelledby="scenarios-titre">
+    <h2 id="scenarios-titre">Scénarios du rapport</h2>
+    <div class="boutons" id="scenarios" role="group" aria-label="Scénarios du rapport"></div>
+    <p class="petit" id="scenario-note"></p>
+  </section>
+  <section class="carte" aria-labelledby="resultats-titre">
+    <div class="ligne"><h2 id="resultats-titre">Gains attendus sur le dossier</h2><button type="button" id="appliquer">Appliquer les meilleurs frais de la grille</button></div>
+    <div class="mesures">
+      <div class="mesure client"><span class="petit">Gain net du client</span><output id="gain-client"></output></div>
+      <div class="mesure keeper"><span class="petit">Profit de Keeper</span><output id="marge-keeper"></output></div>
+      <div class="mesure"><span class="petit">Efforts client · Keeper</span><output id="niveau-efforts"></output></div>
+      <div class="mesure"><span class="petit">Succès par introduction · du dossier</span><output id="chance-jalon"></output></div>
+    </div>
+    <p id="statut" role="status"></p><p class="petit" id="grille-resultat"></p>
+    <div class="boutons" role="group" aria-label="Graphique">
+      <button type="button" data-view="tarif" aria-pressed="true">Viabilité du tarif</button>
+      <button type="button" data-view="efforts" aria-pressed="false">Efforts et chance de succès</button>
+      <button type="button" data-view="enjeux" aria-pressed="false">Enjeux</button>
+      <button type="button" data-view="repetition" aria-pressed="false">Effet de la répétition</button>
+      <button type="button" data-view="exploration" aria-pressed="false">Gains selon l’effort</button>
+      <button type="button" id="toute-echelle" aria-pressed="false">Voir jusqu’au bounty</button>
+    </div>
+    <figure>
+      <div id="legende" class="legende" aria-hidden="true"></div>
+      <svg id="graphique" role="img" aria-describedby="graphique-note"></svg>
+      <div id="jalon-detail" hidden>
+        <p class="petit" id="detail-titre">Chance de succès d’une introduction</p>
+        <svg id="graphique-jalon" role="img" aria-describedby="graphique-note"></svg>
+      </div>
+      <figcaption class="petit" id="graphique-note"></figcaption>
+    </figure>
+  </section>
+  <form class="carte" id="parametres" aria-labelledby="parametres-titre">
+    <div class="ligne"><h2 id="parametres-titre">Paramètres du modèle</h2><label class="petit"><input type="checkbox" id="efforts-manuels"> Fixer les efforts manuellement</label></div>
+    <div class="colonnes">
+      <fieldset class="client" id="parametres-client"><legend>Client</legend></fieldset>
+      <fieldset id="parametres-communs"><legend>Paramètres communs</legend></fieldset>
+      <fieldset class="keeper" id="parametres-keeper"><legend>Keeper</legend></fieldset>
+    </div>
+    <p class="petit explication" id="solde"></p>
+    <p class="petit explication" id="bareme-reel"></p>
+  </form>
+  <details class="carte" id="demonstration">
+    <summary>Comment refaire le calcul</summary>
+    <p class="explication">Le client s’investit dans la rencontre et Keeper soigne la sélection. Les deux efforts sont compris entre zéro et un, sont choisis à chaque introduction et ne sont pas observés par l’autre partie.</p>
+    <ol class="demo">
+      <li><strong>Calculer le solde attendu et les enjeux</strong><code>D = λ × (B − F)</code>, puis <code>σ<sub>K</sub> = δD − ρV<sub>K</sub></code> et <code>σ<sub>C</sub> = U − D − ρV<sub>C</sub></code>. Réussir aujourd’hui fait renoncer à la valeur de la suite, d’où le terme en ρ.<output id="demo-solde"></output></li>
+      <li><strong>Trouver les efforts et la chance de succès</strong><code>a = τσ<sub>C</sub>/(6c<sub>C</sub>)</code> et <code>k = τσ<sub>K</sub>/(6d c<sub>K</sub>)</code>, comme dans l’annexe A du rapport. Ramener les meilleures réponses <code>a(1 + e<sub>K</sub>)</code> et <code>k(1 + e<sub>C</sub>)</code> entre zéro et un. Si les deux efforts sont intérieurs, <code>e<sub>C</sub> = a(1 + k)/(1 − ak)</code> et <code>e<sub>K</sub> = k(1 + a)/(1 − ak)</code>. Un enjeu négatif donne un effort nul. Puis <code>p = (τ/3)(e<sub>K</sub> + e<sub>C</sub> + e<sub>K</sub>e<sub>C</sub>)</code>.<output id="demo-efforts"></output></li>
+      <li><strong>Calculer les valeurs et recommencer</strong><code>V<sub>K</sub> = (F − φ + pδD − d c<sub>K</sub>e<sub>K</sub>²)/(1 − ρ(1 − p))</code> et <code>V<sub>C</sub> = (−F + p(U − D) − c<sub>C</sub>e<sub>C</sub>²)/(1 − ρ(1 − p))</code>. Les enjeux dépendent de ces valeurs : on répète les étapes 1 à 3 jusqu’à ce qu’elles ne changent plus. Il faut <code>V<sub>K</sub> ≥ 0</code> pour Keeper et <code>V<sub>C</sub> ≥ ū</code> pour le client.<output id="demo-gains"></output></li>
+    </ol>
+  </details>
+</main>
+<script>
+
+'use strict';
+
+const reference = {
+  value: 90000, outside: 0, clientCost: 18000, bounty: 51043.1411, fee: 1510.7852,
+  maximum: 0.40, continuation: 0.75, collection: 1, discount: 1,
+  difficulty: 1, fixedCost: 0, keeperCost: 18000,
+  clientEffort: 0.20, keeperEffort: 0.20
+};
+const scenarios = [
+  ['§4.2 · Keeper, contrat mixte', {}, 'Meilleur contrat mixte du rapport pour ρ = 0,75 : 1 511 USD de frais par introduction et 49 532 USD de solde. Les deux enjeux sont égaux et le profit de Keeper est tout le surplus, 12 086 USD.'],
+  ['§4.2 · Abonnement', { bounty: 200, fee: 200 }, 'Application à 200 USD par rencontre sérieuse, sans solde, avec la même technologie que Keeper. Son enjeu est négatif : réussir lui fait perdre un client. Son effort est nul. Dans ce scénario, les valeurs affichées pour Keeper sont celles de l’application.'],
+  ['§4.2 · Application moins efficace', { bounty: 200, fee: 200, maximum: 0.20 }, 'La même application avec des rencontres deux fois moins efficaces (τ_A = 0,2). Le client ne garde plus que 1 161 USD au lieu de 6 373, alors que l’application gagne 774 USD au lieu de 710 : être moins bonne ne lui coûte rien. Les valeurs affichées pour Keeper sont celles de l’application.'],
+  ['§4.2 · Forfait d’agence', { bounty: 0, fee: 0 }, 'Agence payée une fois à la signature. Le forfait ne change ni les efforts ni le surplus : il est ici laissé à zéro et le gain du client, 7 083 USD, est le forfait le plus élevé qu’il accepterait. Les valeurs affichées pour Keeper sont celles de l’agence.'],
+  ['§4.2 · Succès seul', { bounty: 74499.0808, fee: 0 }, 'Aucuns frais et un bounty de 74 499 USD, le plus rentable sans frais. Presque tout l’enjeu va au prestataire et l’effort du client tombe à 6,5 %.'],
+  ['§3 · Recherche unique', { continuation: 0, bounty: 46920, fee: 1920 }, 'Une seule introduction (ρ = 0), cas de référence de la section 3 : 1 920 USD de frais, 45 000 USD de solde et 20 % d’effort chacun.'],
+  ['§4.3 · Critères rares', { difficulty: 2, bounty: 40192.72, fee: 1225.3038 }, 'Le soin de sélection coûte deux fois plus (d = 2). Le meilleur contrat baisse les frais et le solde, et l’essentiel de l’enjeu revient au client.'],
+  ['§4.3 · Sélection automatisée', { keeperCost: 9000, bounty: 60286.5362, fee: 2121.2302 }, 'Le coût du soin de Keeper est divisé par deux. Le meilleur contrat est davantage lié au succès : Keeper porte 58 % de l’enjeu et gagne 17 770 USD.'],
+  ['§4.5 · Soldes impayés', { collection: 0.80, bounty: 63426.2301, fee: 1510.7852 }, 'Seuls 80 % des soldes dus sont payés (λ = 0,8). Un solde nominal de 61 915 USD rétablit les mêmes enjeux et le même profit.'],
+  ['§4.5 · Keeper impatiente', { discount: 0.80, bounty: 44562.8912, fee: 1435.7827 }, 'Keeper valorise le solde à 80 % de ce qu’il coûte au client (δ = 0,8). Le meilleur contrat réduit le solde sans relever les frais : son effort tombe à 12,1 % et son profit à 9 623 USD.'],
+  ['§4.2 · Face à une application', { outside: 1161.47, bounty: 49881.6702, fee: 1220.4173 }, 'Le client gagnerait 1 161 USD avec une application deux fois moins efficace que Keeper (τ_A = 0,2), à 200 USD par rencontre sérieuse. Keeper baisse ses prix : efforts et surplus inchangés, profit ramené à 10 925 USD.'],
+  ['§4.4 · Introductions efficaces', { maximum: 0.70, bounty: 59697.9944, fee: 3674.4983 }, 'L’efficacité τ passe de 0,4 à 0,7 et une introduction réussit environ 15 % du temps. Le client accepte alors des frais bien plus élevés. Ce scénario garde des frais constants : leur part est d’environ 6 % du bounty, contre 10 % pour les premiers frais du barème dégressif de la section 4.4.'],
+  ['§4.4 · Contrat de la presse', { bounty: 50000, fee: 5000 }, '5 000 dollars de frais sur un bounty de 50 000 dollars. Le client de référence, pour qui la relation vaut 90 000 USD, refuse. La ligne « Barème réel » sous les paramètres indique à quel client ce contrat s’adresse : environ 147 000 USD.'],
+  ['§5.1 · Imitateur moins efficace', { maximum: 0.20, bounty: 46592.4454, fee: 398.1111 }, 'Un concurrent copie le contrat mais ses introductions sont deux fois moins efficaces (τ = 0,2). Son meilleur contrat ne lui rapporte que 3 185 USD par client, contre 12 086 pour Keeper.']
+];
+const controls = {
+  client: [
+    ['clientEffort', 'Effort du client e_C', 0, 1, .001, 'pct', 'S’investir dans la rencontre.'],
+    ['value', 'Valeur du jalon U', 0, 400000, 1000, 'money'],
+    ['clientCost', 'Coût de l’effort maximal c_C', 0, 100000, 250, 'money', 'Coût à 100 % d’effort. À 20 % d’effort, le client dépense c_C × 0,2², soit 4 % de c_C.'],
+    ['outside', 'Option extérieure ū', 0, 50000, 0.01, 'cents', 'Ce que le client gagnerait ailleurs, sur tout le dossier.']
+  ],
+  communs: [
+    ['bounty', 'Bounty B', 0, 300000, 'any', 'cents'],
+    ['fee', 'Frais par introduction F', 0, 51043.1411, 'any', 'cents', 'De zéro au bounty. F = B est un abonnement pur, F = 0 un paiement au succès seul.'],
+    ['maximum', 'Efficacité d’une introduction τ', .01, 1, .01, 'pct', 'Chance de succès quand les deux efforts sont maximaux.'],
+    ['continuation', 'Nouvelle introduction après un échec ρ', 0, .99, .01, 'pct', 'Avec ρ = 0, la recherche est unique.'],
+    ['collection', 'Valeur d’un dollar de solde λ', 0, 1, .01, 'pct', 'Part des soldes payés × actualisation commune aux deux parties.']
+  ],
+  keeper: [
+    ['keeperEffort', 'Effort de Keeper e_K', 0, 1, .001, 'pct', 'Soigner la sélection du profil.'],
+    ['difficulty', 'Difficulté du dossier d', 1, 10, .05, 'num'],
+    ['keeperCost', 'Coût de l’effort maximal c_K', 0, 100000, 250, 'money', 'Coût à 100 % d’effort pour d = 1.'],
+    ['fixedCost', 'Coût fixe par introduction φ', 0, 15000, 25, 'money'],
+    ['discount', 'Valeur du solde pour Keeper δ', .1, 1, .01, 'pct', 'En plus de λ. À 100 %, Keeper et le client valorisent le solde de la même façon.']
+  ]
+};
+
+const number = new Intl.NumberFormat('fr-CH', { maximumFractionDigits: 2 });
+const whole = new Intl.NumberFormat('fr-CH', { maximumFractionDigits: 0 });
+const precise = new Intl.NumberFormat('fr-CH', { maximumFractionDigits: 4 });
+const pct = new Intl.NumberFormat('fr-CH', { style: 'percent', maximumFractionDigits: 1 });
+const formatAmount = value => whole.format(Math.abs(value) < .5 ? 0 : value) + ' USD';
+const cents = new Intl.NumberFormat('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatCents = value => (Math.abs(value - Math.round(value)) < .005 ? whole.format(Math.round(value)) : cents.format(value)) + ' USD';
+const clip = value => Math.max(0, Math.min(1, value));
+const tolerance = 1e-6;
+
+function bestResponse(incentive, cost) {
+  if (incentive <= 0) return 0;
+  return cost === 0 ? 1 : clip(incentive / cost);
+}
+
+// Nash efforts for given stakes. Marginal cost of effort e is 2ce, hence the factor 2.
+function nashEfforts(state, keeperStake, clientStake) {
+  const slope = state.maximum / 3;
+  const keeperCost = 2 * state.difficulty * state.keeperCost;
+  const clientCost = 2 * state.clientCost;
+  const keeperIncentive = slope * keeperStake;
+  const clientIncentive = slope * clientStake;
+  if (keeperCost > 0 && clientCost > 0) {
+    const k = Math.max(0, keeperIncentive / keeperCost);
+    const a = Math.max(0, clientIncentive / clientCost);
+    if (a * k < 1) {
+      const keeper = k * (1 + a) / (1 - a * k);
+      const client = a * (1 + k) / (1 - a * k);
+      if (keeper <= 1 && client <= 1) return [keeper, client];
+    }
+  }
+  // The composed responses are increasing: bisection covers the saturated cases.
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 46; i++) {
+    const mid = (low + high) / 2;
+    const keeperResponse = bestResponse(keeperIncentive * (1 + mid), keeperCost);
+    const clientResponse = bestResponse(clientIncentive * (1 + keeperResponse), clientCost);
+    if (clientResponse > mid) low = mid;
+    else high = mid;
+  }
+  const keeper = bestResponse(keeperIncentive * (1 + (low + high) / 2), keeperCost);
+  return [keeper, bestResponse(clientIncentive * (1 + keeper), clientCost)];
+}
+
+function evaluate(state, warm) {
+  const slope = state.maximum / 3;
+  const rho = state.continuation;
+  const balance = state.bounty - state.fee;
+  const expectedBalance = state.collection * balance;
+  const keeperBalance = state.discount * expectedBalance;
+  const keeperCost = state.difficulty * state.keeperCost;
+  const values = (keeper, client) => {
+    const probability = slope * (keeper + client + keeper * client);
+    const rounds = 1 / (1 - rho * (1 - probability));
+    return {
+      probability, rounds,
+      profit: (state.fee - state.fixedCost + probability * keeperBalance - keeperCost * keeper ** 2) * rounds,
+      utility: (-state.fee + probability * (state.value - expectedBalance) - state.clientCost * client ** 2) * rounds
+    };
+  };
+
+  let keeper = state.keeperEffort;
+  let client = state.clientEffort;
+  let result = values(keeper, client);
+  if (!state.manual) {
+    // Stakes depend on continuation values, which depend on efforts: iterate to the fixed point.
+    let profit = warm ? warm.profit : 0;
+    let utility = warm ? warm.utility : 0;
+    // Plain iteration first; damped steps take over if it has not settled quickly.
+    for (let i = 0; i < 4000; i++) {
+      [keeper, client] = nashEfforts(state, keeperBalance - rho * profit, state.value - expectedBalance - rho * utility);
+      result = values(keeper, client);
+      const gap = Math.abs(result.profit - profit) + Math.abs(result.utility - utility);
+      const weight = i < 40 ? 1 : .5;
+      profit += weight * (result.profit - profit);
+      utility += weight * (result.utility - utility);
+      if (gap < 1e-7) break;
+    }
+  }
+
+  const { probability, rounds, profit, utility } = result;
+  const clientAccepts = utility >= state.outside - tolerance;
+  const keeperAccepts = profit >= -tolerance;
+  return {
+    keeper, client, probability, profit, utility, balance, expectedBalance, slope,
+    surplus: profit + utility, dossier: probability * rounds,
+    keeperBalance, keeperStake: keeperBalance - rho * profit, clientStake: state.value - expectedBalance - rho * utility,
+    viable: clientAccepts && keeperAccepts, clientAccepts, keeperAccepts
+  };
+}
+
+// Section 4.4 of the report: Keeper's real schedule. First fee F, each later fee 20 % lower,
+// all fees credited on the bounty, cumulative fees capped at half the bounty.
+// Returns the largest bounty, as a share of U, that a client with effort costs U/5 accepts at every rank.
+function largestBountyShare(share, tau, rho) {
+  const unit = { value: 1, outside: 0, clientCost: .2, keeperCost: .2, difficulty: 1, fixedCost: 0,
+    collection: 1, discount: 1, maximum: tau, continuation: rho, manual: false };
+  const accepts = bounty => {
+    const first = share * bounty;
+    const paid = rank => Math.min(.5 * bounty, 5 * first * (1 - .8 ** rank));
+    const last = evaluate({ ...unit, bounty: bounty - paid(60), fee: 0 });
+    let keeperValue = last.profit;
+    let clientValue = last.utility;
+    for (let rank = 60; rank >= 1; rank--) {
+      const fee = paid(rank) - paid(rank - 1);
+      const balance = bounty - paid(rank);
+      const [keeper, client] = nashEfforts(unit, balance - rho * keeperValue, 1 - balance - rho * clientValue);
+      const probability = tau / 3 * (keeper + client + keeper * client);
+      const nextClient = -fee + probability * (1 - balance) - .2 * client ** 2 + rho * (1 - probability) * clientValue;
+      keeperValue = fee + probability * balance - .2 * keeper ** 2 + rho * (1 - probability) * keeperValue;
+      clientValue = nextClient;
+      if (clientValue < -1e-12) return false;
+    }
+    return true;
+  };
+  let low = 0;
+  let high = 2;
+  for (let i = 0; i < 50; i++) {
+    const mid = (low + high) / 2;
+    if (accepts(mid)) low = mid; else high = mid;
+  }
+  return low;
+}
+
+function updateSchedule(state) {
+  const target = get('bareme-reel');
+  const lead = 'Barème réel de Keeper (section 4.4 du rapport) · ';
+  if (state.bounty <= 0) { target.textContent = lead + 'choisir un bounty positif.'; return; }
+  if (state.fee > state.bounty / 2) { target.textContent = lead + 'exclu, les premiers frais dépassent la moitié du bounty.'; return; }
+  const share = largestBountyShare(state.fee / state.bounty, state.maximum, state.continuation);
+  const minimum = state.bounty / share;
+  target.textContent = lead + 'Avec des premiers frais de ' + formatAmount(state.fee) + ', réduits de 20 % à chaque introduction et crédités sur un bounty de ' +
+    formatAmount(state.bounty) + ', le contrat convient à un client pour qui la relation vaut au moins ' + formatAmount(minimum) +
+    ', soit ' + number.format(minimum / state.bounty) + ' fois le bounty. Calcul avec τ et ρ des curseurs et des coûts d’effort égaux à U/5.';
+}
+
+// Whole-dollar grid up to 60 000 USD of bounty, coarser above so the page stays responsive.
+const gridStep = state => Math.max(1, Math.ceil(state.bounty / 60000));
+
+function feeGrid(state) {
+  const rows = [];
+  const step = gridStep(state);
+  let previous = null;
+  for (let fee = 0; fee <= Math.floor(state.bounty); fee += step) {
+    previous = evaluate({ ...state, fee }, previous);
+    rows.push({ fee, ...previous });
+  }
+  return rows;
+}
+
+function bestOnGrid(grid, state) {
+  let best = grid.reduce((best, row) => row.viable && (!best || row.profit > best.profit + tolerance) ? row : best, null);
+  if (!best || !state) return best;
+  // Refine around the best grid fee, down to a hundredth of a cent.
+  const steps = [];
+  for (let step = gridStep(state) / 10; step > 5e-5; step /= 10) steps.push(step);
+  for (const step of steps) {
+    const centre = best.fee;
+    for (let index = -10; index <= 10; index++) {
+      const fee = Math.round((centre + index * step) * 1e4) / 1e4;
+      if (fee < 0 || fee > state.bounty) continue;
+      const row = { fee, ...evaluate({ ...state, fee }, best) };
+      if (row.viable && row.profit > best.profit + 1e-9) best = row;
+    }
+  }
+  return best;
+}
+
+function feeRanges(rows, step = 1) {
+  const ranges = [];
+  for (const { fee } of rows) {
+    const last = ranges.at(-1);
+    if (last && fee === last[1] + step) last[1] = fee;
+    else ranges.push([fee, fee]);
+  }
+  return ranges;
+}
+
+const get = id => document.getElementById(id);
+const params = get('parametres');
+const scenarioGroup = get('scenarios');
+const viewButtons = [...document.querySelectorAll('[data-view]')];
+const fullButton = get('toute-echelle');
+const manual = get('efforts-manuels');
+const plot = get('graphique');
+
+let view = 'tarif';
+let fullRange = false;
+let scheduled = false;
+let selectedBest = null;
+
+for (const [group, entries] of Object.entries(controls)) {
+  const column = get('parametres-' + group);
+  for (const [id, title, min, max, step, format, info] of entries) {
+    const label = document.createElement('label');
+    label.className = 'parametre';
+    label.htmlFor = 'param-' + id;
+    label.innerHTML = '<span class="libelle"><span>' + title + '</span><output for="param-' + id +
+      '" id="val-' + id + '"></output></span><input type="range" id="param-' + id + '" name="' + id +
+      '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + reference[id] +
+      '" data-format="' + format + '"' + (info ? ' aria-describedby="info-' + id + '"' : '') + '>' +
+      (info ? '<small class="aide" id="info-' + id + '">' + info + '</small>' : '');
+    column.append(label);
+  }
+}
+const sliders = [...params.querySelectorAll('input[type="range"]')];
+const input = id => params.elements.namedItem(id);
+
+for (const [index, [name]] of scenarios.entries()) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.dataset.scenario = index;
+  button.setAttribute('aria-pressed', 'false');
+  button.addEventListener('click', () => setScenario(index));
+  scenarioGroup.append(button);
+}
+
+function setScenario(index) {
+  const values = { ...reference, ...scenarios[index][1] };
+  input('fee').max = values.bounty;
+  for (const slider of sliders) slider.value = values[slider.name];
+  manual.checked = false;
+  render();
+}
+
+function read() {
+  input('fee').max = input('bounty').valueAsNumber;
+  return { ...Object.fromEntries(sliders.map(slider => [slider.name, slider.valueAsNumber])), manual: manual.checked };
+}
+
+function updateControls(state, current) {
+  for (const [id, key] of [['clientEffort', 'client'], ['keeperEffort', 'keeper']]) {
+    const slider = input(id);
+    slider.disabled = !state.manual;
+    if (!state.manual) slider.value = current[key];
+  }
+  for (const slider of sliders) {
+    let value = slider.valueAsNumber;
+    if (!state.manual && slider.name === 'clientEffort') value = current.client;
+    if (!state.manual && slider.name === 'keeperEffort') value = current.keeper;
+    const label = slider.dataset.format === 'pct' ? pct.format(value)
+      : slider.dataset.format === 'money' ? formatAmount(value)
+      : slider.dataset.format === 'cents' ? formatCents(value) : number.format(value);
+    get('val-' + slider.name).textContent = label;
+    slider.setAttribute('aria-valuetext', label);
+  }
+
+  const excluded = new Set(['manual', 'clientEffort', 'keeperEffort']);
+  const selected = scenarios.findIndex(([, changes]) => Object.entries(reference).every(([name, value]) =>
+    excluded.has(name) || state[name] === (changes[name] ?? value)));
+  for (const button of scenarioGroup.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.scenario) === selected));
+  }
+  get('scenario-note').textContent = selected < 0 ? 'Paramètres personnalisés.' : scenarios[selected][2];
+}
+
+function updateResults(state, current, viableRows) {
+  const step = gridStep(state);
+  get('gain-client').textContent = formatAmount(current.utility);
+  get('marge-keeper').textContent = formatAmount(current.profit);
+  get('niveau-efforts').textContent = pct.format(current.client) + ' · ' + pct.format(current.keeper);
+  get('chance-jalon').textContent = pct.format(current.probability) + ' · ' + pct.format(current.dossier);
+  const reason = current.viable ? 'Tarif viable pour les deux parties.'
+    : !current.clientAccepts && !current.keeperAccepts ? 'Le client préfère son alternative et le profit de Keeper est négatif.'
+    : !current.clientAccepts ? 'Le client préfère son alternative.' : 'Le profit de Keeper est négatif.';
+  get('statut').textContent = 'Frais de ' + formatCents(state.fee) + ' · ' + reason;
+  const mode = 'Grille au pas de ' + step + ' USD affinée au centième de cent, à bounty fixe' + (state.manual ? ' et efforts fixés' : '');
+  get('grille-resultat').textContent = selectedBest
+    ? mode + ' · Frais viables ' + listFees(viableRows, step) + ' · Meilleurs frais pour Keeper ' + formatCents(selectedBest.fee) + '.'
+    : mode + ' · Aucun tarif viable.';
+  get('appliquer').disabled = !selectedBest;
+  get('solde').textContent = 'Solde contractuel ' + formatAmount(current.balance) +
+    ' · Solde attendu au jalon ' + formatAmount(current.expectedBalance) +
+    (state.discount < 1 ? ' · Sa valeur pour Keeper ' + formatAmount(current.keeperBalance) : '') +
+    ' · Enjeu du prestataire ' + formatAmount(current.keeperStake) +
+    ' · Enjeu du client ' + formatAmount(current.clientStake) +
+    ' · Surplus du dossier ' + formatAmount(current.surplus) + '.';
+}
+
+function listFees(rows, step) {
+  return feeRanges(rows, step).map(([first, last]) => first === last ? whole.format(first) : whole.format(first) + ' à ' + whole.format(last)).join(', ');
+}
+
+function updateDemonstration(state, current) {
+  get('demo-solde').textContent = 'D = ' + pct.format(state.collection) + ' × ' + whole.format(current.balance) +
+    ' = ' + formatAmount(current.expectedBalance) + (state.discount < 1 ? ', que Keeper valorise à ' + formatAmount(current.keeperBalance) : '') + '. Enjeux : ' + formatAmount(current.keeperStake) +
+    ' pour le prestataire et ' + formatAmount(current.clientStake) + ' pour le client.';
+  get('demo-efforts').textContent = (state.manual ? 'Efforts imposés' : 'Efforts calculés') +
+    ' · ' + pct.format(current.client) + ' côté client, ' + pct.format(current.keeper) + ' côté Keeper. ' +
+    'Avec τ = ' + pct.format(state.maximum) + ', p = ' + pct.format(current.probability) + '.';
+  get('demo-gains').textContent = 'V_C = ' + formatAmount(current.utility) + ', à comparer à ' + formatCents(state.outside) +
+    '. V_K = ' + formatAmount(current.profit) + ', à comparer à zéro. Surplus S = ' + formatAmount(current.surplus) + '.';
+}
+
+
+const gainsSeries = [
+  ['advantage', 'client', 'Gain du client au-delà de son alternative'],
+  ['profit', 'keeper', 'Profit de Keeper']
+];
+const effortSeries = [
+  ['client', 'client', 'Effort du client'],
+  ['keeper', 'keeper', 'Effort de Keeper']
+];
+const stakeSeries = [
+  ['clientStake', 'client', 'Enjeu du client'],
+  ['keeperStake', 'keeper', 'Enjeu du prestataire']
+];
+const providerStakeSeries = [['keeperStake', 'keeper', 'Enjeu du prestataire']];
+const milestoneSeries = [['probability', 'jalon', 'Chance de succès d’une introduction']];
+const explorationSeries = [
+  ['utility', 'client', 'Gain net du client'],
+  ['profit', 'keeper', 'Profit de Keeper']
+];
+
+function axisLimits(min, max) {
+  const idealStep = Math.max((max - min) / 5, .02);
+  const scale = 10 ** Math.floor(Math.log10(idealStep));
+  const step = [1, 2, 5, 10].map(value => value * scale).find(value => value >= idealStep);
+  const bottom = Math.floor(min / step + 1e-9) * step;
+  const top = Math.max(bottom + step, Math.ceil(max / step - 1e-9) * step);
+  const marks = Array.from({ length: Math.round((top - bottom) / step) + 1 }, (_, index) => bottom + index * step);
+  return { bottom, top, marks };
+}
+
+function plotCurves(chart, { series, points, current, start, end, active, threshold, highlights, horizontal, percentage = false, axisPercentage = false, xLabel = '', yLabel = '' }) {
+  const scaleEnd = Math.max(end, start + .01);
+  const values = points.flatMap(point => series.map(([key]) => point[key]))
+    .concat(series.map(([key]) => current[key]), threshold);
+  const limits = axisLimits(Math.min(0, ...values), Math.max(...values, percentage ? .1 : 1));
+  const width = chart.clientWidth || 780;
+  const height = chart.clientHeight || 300;
+  const left = width < 430 ? 56 : 70;
+  const right = width - 19;
+  const top = yLabel ? 26 : 12;
+  const bottom = height - (xLabel ? 46 : 29);
+  const x = value => left + (value - start) * (right - left) / (scaleEnd - start);
+  const y = value => bottom - (value - limits.bottom) * (bottom - top) / (limits.top - limits.bottom);
+  const svg = [];
+  const text = (x, y, label, align = 'middle') =>
+    '<text class="axe" x="' + x + '" y="' + y + '" text-anchor="' + align + '">' + label + '</text>';
+  const line = (style, x1, y1, x2, y2) =>
+    '<line class="' + style + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+  const formatAxis = value => number.format(Math.abs(value) < 1e-9 ? 0 : value);
+
+  for (const [first, last] of highlights) {
+    if (first > end) break;
+    const x1 = Math.max(left, x(first) - 2);
+    const x2 = Math.min(right, x(Math.min(last, end)) + 2);
+    svg.push('<rect class="zone" x="' + x1 + '" y="' + top + '" width="' + (x2 - x1) +
+      '" height="' + (bottom - top) + '"/>');
+  }
+  svg.push(line('grille', left, top, left, bottom));
+  for (const mark of limits.marks) {
+    svg.push(line('grille', left, y(mark), right, y(mark)));
+    svg.push(text(left - 7, y(mark) + 4, percentage ? pct.format(mark) : formatAxis(mark), 'end'));
+  }
+  for (const level of threshold) svg.push(line('seuil', left, y(level), right, y(level)));
+  const divisions = end <= start ? 0 : width < 430 ? 4 : 5;
+  for (let index = 0; index <= divisions; index++) {
+    const value = start + (end - start) * (divisions ? index / divisions : 0);
+    svg.push(text(x(value), bottom + 21, axisPercentage ? pct.format(value) : formatAxis(value)));
+  }
+  if (xLabel) svg.push(text((left + right) / 2, bottom + 40, 'Axe horizontal : ' + xLabel));
+  if (yLabel) svg.push(text(left, 13, 'Axe vertical : ' + yLabel, 'start'));
+  if (typeof active === 'number') svg.push(line('selection', x(active), top, x(active), bottom));
+  for (const [key, css] of series) {
+    const path = points.map((point, index) => (index === 0 ? 'M ' : 'L ') +
+      x(point.xValue).toFixed(2) + ' ' + y(point[key]).toFixed(2)).join(' ');
+    const markerX = typeof active === 'number' ? active : active[key];
+    svg.push('<path class="courbe ' + css + '" d="' + path + '"/>');
+    svg.push('<circle class="point ' + css + '" cx="' + x(markerX) + '" cy="' + y(current[key]) + '" r="4.7"/>');
+  }
+
+  chart.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  chart.setAttribute('aria-label', horizontal + ' ' + series.map(([key, , label]) =>
+    label + ' au réglage choisi ' + (percentage ? pct.format(current[key]) : formatAmount(current[key]))).join('. '));
+  chart.innerHTML = svg.join('');
+}
+
+function drawGraph(state, current, viableRows) {
+  const repetition = view === 'repetition';
+  const efforts = view === 'efforts';
+  const stakes = view === 'enjeux';
+  const exploration = view === 'exploration';
+  const feeView = !repetition && !exploration;
+  const cap = state.bounty;
+  const focusEnd = Math.max(Math.ceil(cap / 20), Math.ceil(state.fee * 1.25 + 1), Math.ceil((viableRows.at(-1)?.fee ?? 0) * 1.25 + 2));
+  const start = 0;
+  const end = feeView ? (fullRange ? cap : Math.min(cap, focusEnd)) : repetition ? .95 : 1;
+  const active = exploration ? { utility: current.client, profit: current.keeper }
+    : repetition ? state.continuation : state.fee;
+  const series = exploration ? explorationSeries : efforts ? effortSeries : stakes ? stakeSeries : gainsSeries;
+  const shown = { ...current, advantage: current.utility - state.outside };
+  let previous = null;
+  const points = Array.from({ length: end > start ? 121 : 1 }, (_, index) => {
+    const xValue = start + (end - start) * index / 120;
+    if (exploration) {
+      const fixed = { ...state, manual: true, clientEffort: current.client, keeperEffort: current.keeper };
+      const { utility } = evaluate({ ...fixed, clientEffort: xValue });
+      const { profit } = evaluate({ ...fixed, keeperEffort: xValue });
+      return { xValue, utility, profit };
+    }
+    previous = evaluate({ ...state, [repetition ? 'continuation' : 'fee']: xValue }, previous);
+    return { xValue, ...previous, advantage: previous.utility - state.outside };
+  });
+
+  const horizontal = exploration ? 'Effort propre de chaque acteur, à tarif fixe.'
+    : repetition ? 'Probabilité ρ d’une nouvelle introduction après un échec, à frais et bounty fixes.'
+    : 'Frais par introduction F en USD, à bounty fixe.';
+  const threshold = efforts ? [] : exploration && state.outside > 0 ? [0, state.outside] : [0];
+  const highlights = view === 'tarif' ? feeRanges(viableRows, gridStep(state)) : [];
+  const xLabel = exploration ? 'effort propre de chaque acteur, en % de son maximum'
+    : repetition ? 'probabilité ρ d’une nouvelle introduction après un échec'
+    : 'frais payés à chaque introduction, en USD (le bounty ne bouge pas)';
+  const yLabel = efforts ? 'effort, en % du maximum'
+    : stakes ? 'enjeu en USD, ce que chacun gagne si la rencontre réussit aujourd’hui'
+    : 'USD attendus sur tout le dossier';
+  plotCurves(plot, { series, points, current: shown, start, end, active, threshold, highlights, horizontal,
+    percentage: efforts, axisPercentage: exploration || repetition, xLabel, yLabel });
+
+  const milestonePanel = get('jalon-detail');
+  milestonePanel.hidden = !efforts && !stakes;
+  get('detail-titre').textContent = stakes ? 'Enjeu du prestataire seul, à sa propre échelle' : 'Chance de succès d’une introduction';
+  if (stakes) {
+    plotCurves(get('graphique-jalon'), { series: providerStakeSeries, points, current: shown, start, end,
+      active, threshold: [0], highlights: [], horizontal, xLabel, yLabel: 'enjeu du prestataire en USD' });
+  }
+  if (efforts) {
+    plotCurves(get('graphique-jalon'), { series: milestoneSeries, points, current: shown, start, end,
+      active, threshold: [], highlights: [], horizontal, percentage: true, xLabel, yLabel: 'chance de succès d’une introduction' });
+  }
+
+  const mode = state.manual ? 'Efforts fixés aux valeurs des curseurs.' : 'Équilibre des efforts recalculé à chaque point.';
+  const explanation = exploration
+    ? 'La courbe bleue fait varier l’effort du client en gardant celui de Keeper fixe. La rouge fait l’inverse. Les points reprennent les efforts affichés.'
+    : efforts ? 'Augmenter les frais à bounty fixe réduit le solde : l’enjeu passe de Keeper au client. ' + mode
+    : stakes ? 'L’enjeu est ce que chacun gagne à réussir aujourd’hui plutôt qu’à continuer. À bounty fixe, relever les frais retire de l’enjeu au prestataire et en donne au client. Sous le seuil zéro, le prestataire perd à ce que son client réussisse : c’est le cas d’un abonnement. ' + mode
+    : repetition ? 'Plus la recherche a de chances de continuer, plus le dossier vaut pour les deux parties et moins réussir aujourd’hui presse. ' + mode
+    : 'Les deux courbes ont le même seuil, zéro. Leur valeur est calculée sur tout le dossier, même lorsque le tarif serait écarté. ' + mode;
+  get('graphique-note').textContent = horizontal + ' ' + explanation;
+  get('legende').innerHTML = series.map(([, css, label]) => '<span class="' + css + '"><i></i>' + label + '</span>').join('') +
+    (threshold.length ? '<span class="seuil"><i></i>' +
+      (exploration && state.outside > 0 ? 'Zéro et option extérieure' : 'Seuil zéro') + '</span>' : '') +
+    (highlights.length ? '<span class="zone"><i></i>Frais viables</span>' : '');
+
+  fullButton.hidden = !feeView || cap <= focusEnd;
+  fullButton.textContent = fullRange ? 'Recentrer le graphique' : 'Voir jusqu’au bounty';
+  fullButton.setAttribute('aria-pressed', String(fullRange));
+}
+
+
+function render() {
+  const state = read();
+  const current = evaluate(state);
+  const grid = feeGrid(state);
+  const viableRows = grid.filter(row => row.viable);
+  selectedBest = bestOnGrid(grid, state);
+  updateControls(state, current);
+  updateResults(state, current, viableRows);
+  drawGraph(state, current, viableRows);
+  updateDemonstration(state, current);
+  updateSchedule(state);
+}
+
+function queueRender() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    render();
+  });
+}
+
+params.addEventListener('submit', event => event.preventDefault());
+params.addEventListener('input', render);
+manual.addEventListener('change', render);
+for (const button of viewButtons) {
+  button.addEventListener('click', () => {
+    view = button.dataset.view;
+    for (const choice of viewButtons) choice.setAttribute('aria-pressed', String(choice === button));
+    render();
+  });
+}
+fullButton.addEventListener('click', () => {
+  fullRange = !fullRange;
+  render();
+});
+get('appliquer').addEventListener('click', () => {
+  if (selectedBest && Math.abs(selectedBest.fee - input('fee').valueAsNumber) > .005) {
+    input('fee').value = selectedBest.fee;
+    render();
+  }
+});
+new ResizeObserver(queueRender).observe(plot);
+setScenario(0);
+</script>
+</body>
+</html>
